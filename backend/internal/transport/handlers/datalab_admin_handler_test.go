@@ -11,6 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"backend/internal/domain"
+	"backend/internal/transport/middleware"
 	"backend/internal/usecase"
 )
 
@@ -55,7 +56,7 @@ func adminGet(h *Handler, path, password string) *httptest.ResponseRecorder {
 		req.Header.Set("Authorization", "Bearer "+password)
 	}
 	rr := httptest.NewRecorder()
-	h.RegisterRoutes(0, 0, "", []string{"http://localhost:3000"}).ServeHTTP(rr, req)
+	h.RegisterRoutes(0, 0, middleware.SentryOptions{}, []string{"http://localhost:3000"}).ServeHTTP(rr, req)
 	return rr
 }
 
@@ -126,7 +127,7 @@ func TestDataLabAdminSetLevel(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			req.Header.Set("Authorization", "Bearer "+tt.sent)
 			rr := httptest.NewRecorder()
-			h.RegisterRoutes(0, 0, "", []string{"http://localhost:3000"}).ServeHTTP(rr, req)
+			h.RegisterRoutes(0, 0, middleware.SentryOptions{}, []string{"http://localhost:3000"}).ServeHTTP(rr, req)
 
 			if rr.Code != tt.want {
 				t.Fatalf("PUT %s = %d, want %d: %s", tt.path, rr.Code, tt.want, rr.Body)

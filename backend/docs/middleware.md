@@ -1,6 +1,6 @@
 ---
 topic: middleware
-last_verified: 2026-10-14
+last_verified: 2026-11-30
 sources:
   - internal/transport/middleware/logger.go
   - internal/transport/middleware/ratelimit.go
@@ -8,6 +8,7 @@ sources:
   - internal/transport/middleware/metrics.go
   - internal/transport/middleware/local_network.go
   - internal/transport/middleware/request_id.go
+  - internal/transport/middleware/sentry.go
   - internal/transport/handlers/routes.go
 ---
 
@@ -20,10 +21,11 @@ All middleware lives in `internal/transport/middleware/` and follows the Gin `Ha
 ```go
 // 1. Request ID — must be first so every subsequent middleware can read the ID
 r.Use(middleware.RequestID())
-// 2. Sentry error reporting
-r.Use(middleware.SentryMiddleware(sentryDSN))
-// 3. Recovery + logger (debug: gin.Logger, release: middleware.Logger)
+// 2. Recovery + logger (debug: gin.Logger, release: middleware.Logger)
 r.Use(gin.Recovery(), middleware.Logger())
+// 3. Sentry errors and tracing — inside Recovery, so it sees a panic first,
+//    reports it and re-panics for Recovery to answer 500 (observability.md)
+r.Use(middleware.SentryMiddleware(sentryOpts))
 // 4. Prometheus metrics collection
 r.Use(middleware.PrometheusMiddleware())
 // 5. Rate limiter (no-op when RPS <= 0)
