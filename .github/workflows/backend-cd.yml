@@ -56,6 +56,13 @@ jobs:
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
+      # Tags Sentry events with the commit being deployed (read by sentry-go).
+      - name: Set the Sentry release
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+        run: railway variable set "SENTRY_RELEASE=${{ github.sha }}" --service commonmind-backend-staging --environment staging --skip-deploys
+
       - name: Deploy to Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
@@ -85,6 +92,13 @@ jobs:
 
       - name: Install Railway CLI
         run: npm install -g @railway/cli
+
+      # Tags Sentry events with the commit being deployed (read by sentry-go).
+      - name: Set the Sentry release
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+        run: railway variable set "SENTRY_RELEASE=${{ github.sha }}" --service commonmind-backend --environment production --skip-deploys
 
       - name: Deploy to Railway
         env:
