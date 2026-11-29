@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -198,6 +199,15 @@ function Contribute({ language }: { language: string }) {
         });
       } else {
         await dataLabApi.contribute(token, { item_id: task.item_id, language, modality, text, pasted });
+      }
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("data_lab_contribution_submitted", {
+          language,
+          modality,
+          task_type: task.kind,
+          task_category: task.category,
+          pasted,
+        });
       }
       setSubmitted((n) => n + 1);
       await next();

@@ -46,3 +46,4 @@ next-env.d.ts
 
 #Temporary files not for committing
 tmp/
+.env.local
