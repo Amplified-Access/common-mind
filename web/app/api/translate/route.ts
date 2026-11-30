@@ -115,7 +115,7 @@ export async function POST(request: Request) {
 
     if (!res.ok) {
       const latencyMs = Date.now() - startedAt;
-      await captureTranslationGeneration({
+      after(() => captureTranslationGeneration({
         traceId,
         model: modelSlug,
         input: text,
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
         latencyMs,
         httpStatus: res.status,
         isError: true,
-      });
+      }));
       logTranslationOutcome({
         modelSlug,
         direction,
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
     const data = (await res.json()) as { translation?: string };
     if (!data.translation) {
       const latencyMs = Date.now() - startedAt;
-      await captureTranslationGeneration({
+      after(() => captureTranslationGeneration({
         traceId,
         model: modelSlug,
         input: text,
@@ -155,7 +155,7 @@ export async function POST(request: Request) {
         latencyMs,
         httpStatus: res.status,
         isError: true,
-      });
+      }));
       logTranslationOutcome({
         modelSlug,
         direction,
@@ -167,7 +167,7 @@ export async function POST(request: Request) {
     }
 
     const latencyMs = Date.now() - startedAt;
-    await captureTranslationGeneration({
+    after(() => captureTranslationGeneration({
       traceId,
       model: modelSlug,
       input: text,
@@ -175,7 +175,7 @@ export async function POST(request: Request) {
       direction,
       latencyMs,
       httpStatus: res.status,
-    });
+    }));
     logTranslationOutcome({
       modelSlug,
       direction,
@@ -187,14 +187,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ translation: data.translation });
   } catch {
     const latencyMs = Date.now() - startedAt;
-    await captureTranslationGeneration({
+    after(() => captureTranslationGeneration({
       traceId,
       model: modelSlug,
       input: text,
       direction,
       latencyMs,
       isError: true,
-    });
+    }));
     logTranslationOutcome({
       modelSlug,
       direction,
