@@ -66,7 +66,8 @@ Production accounts required:
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Yes | Service account key (single-line JSON) |
 | `REDIS_URL` | Yes | Redis connection URL — the job queue and release engine need it |
 | `CORS_ALLOWED_ORIGINS` | Yes | Comma-separated list, e.g. `https://app.example.com` |
-| `SENTRY_DSN` | No | Sentry DSN — omit to disable |
+| `SENTRY_DSN` | No | `commonmind-server` project's DSN — omit to disable |
+| `SENTRY_RELEASE` | No | Release tag on Sentry events — set to the deployed git SHA |
 | `RATE_LIMIT_RPS` | No | Requests/sec per IP (default: disabled) |
 | `MAILJET_API_KEY` | No | Mailjet API key — omit to disable email |
 | `R2_ACCOUNT_ID` | No | Cloudflare R2 account ID — omit to disable storage |
@@ -94,7 +95,9 @@ Production accounts required:
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Yes | Firebase client config |
 | `BACKEND_URL` | Yes | Go backend URL (server-side only) |
 | `NEXT_PUBLIC_BACKEND_URL` | Yes | Go backend URL (client-side) |
-| `NEXT_PUBLIC_SENTRY_DSN` | No | Sentry DSN |
+| `NEXT_PUBLIC_SENTRY_DSN` | No | `commonmind-frontend` project's DSN — omit to disable |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | No | Sentry environment, e.g. `staging` on the staging branch's preview; defaults to Vercel's environment |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | No | Source-map upload at build time (`commonmind-7m`, `commonmind-frontend`, an org auth token) — readable production stack traces |
 
 ---
 
@@ -400,7 +403,19 @@ cd backend && make docker-run   # starts Postgres + Prometheus + Grafana
 
 ### Sentry error tracking
 
-Set `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (web). Errors are captured automatically; the backend uses the Gin middleware, the web uses the Next.js Sentry plugin.
+Sentry organisation `commonmind-7m`, two projects: `commonmind-server` (backend) and `commonmind-frontend` (web). Set `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (web) to each project's DSN; either one empty turns Sentry off for that app.
+
+**Backend** (`backend/docs/observability.md`): the Gin middleware reports handler panics (with stack traces) and traces requests, tagged with `ENV` as the environment. Traces are sampled at 10% in `staging`/`production`, 100% otherwise. Warnings and errors from `slog` also go to Sentry Logs (without client IPs). The release comes from `SENTRY_RELEASE`. On shutdown the backend flushes buffered events for up to 2 seconds.
+
+`SENTRY_DSN` is a **Railway service variable** (Variables tab) on each service (`commonmind-backend-staging`, `commonmind-backend`); both are set. `SENTRY_RELEASE` is set by `.github/workflows/backend-cd.yml` to the deployed commit (`railway variable set … --skip-deploys`, just before `railway up`), so each deploy's events carry its SHA.
+
+**Web**: Next.js loads Sentry from two instrumentation files, beside PostHog:
+
+- `web/instrumentation.ts` — on the server, `register()` loads `sentry.server.config.ts` (Node.js) or `sentry.edge.config.ts` (edge), and `onRequestError` reports errors from Server Components, route handlers and Server Actions.
+- `web/instrumentation-client.ts` — in the browser, starts Sentry (errors, tracing, logs and Session Replay), then PostHog, and traces client-side navigations. Requests to `NEXT_PUBLIC_BACKEND_URL` carry the trace on to the backend.
+- `web/app/global-error.tsx` reports render errors no layout caught.
+
+All three runtimes share `web/lib/sentry.ts`: traces sampled at 100% in development and 10% elsewhere, and no personal data: `dataCollection` turns off user info, cookies and HTTP bodies and drops the headers that carry client IPs (Sentry 11 ignores `sendDefaultPii`). Session Replay records 10% of sessions and every session with an error, with all text masked and all images, video and embeds blocked (sign recordings included). Set `NEXT_PUBLIC_SENTRY_ENVIRONMENT` per Vercel environment, and `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` where the build runs, for readable stack traces. Vercel sets the release from the commit SHA itself.
 
 ### pprof profiling
 

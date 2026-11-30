@@ -2,6 +2,7 @@
 
 import { TranslateIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import posthog from "posthog-js";
 import { useMemo, useState } from "react";
 
 import { DirectionLabel, Segmented } from "@/components/system/segmented";
@@ -89,8 +90,16 @@ function Translator({ initialModel, locked = false, onModelChange }: TranslatorP
         return;
       }
 
+      const durationMs = Math.round(performance.now() - started);
       setTranslation(body.translation);
-      setLatency(Math.round(performance.now() - started));
+      setLatency(durationMs);
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("translation_completed", {
+          model_slug: model.slug,
+          direction: direction.code,
+          latency_ms: durationMs,
+        });
+      }
       setStatus("idle");
     } catch {
       setError("Something went wrong. Please try again.");

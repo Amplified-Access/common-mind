@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -58,6 +59,12 @@ function Onboarding({ languages, volunteer, onDone }: OnboardingProps) {
         languages: [...chosen],
         consent_version: CONSENT_VERSION,
       });
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("data_lab_onboarding_completed", {
+          profile_action: volunteer ? "updated" : "created",
+          language_count: chosen.size,
+        });
+      }
       onDone();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong.");

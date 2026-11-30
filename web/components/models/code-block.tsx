@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -16,6 +17,9 @@ function CodeBlock({ code, html, title, className }: CodeBlockProps) {
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code);
+    if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+      posthog.capture("code_sample_copied");
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

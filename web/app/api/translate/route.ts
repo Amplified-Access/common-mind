@@ -1,4 +1,13 @@
-import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { after, NextResponse } from "next/server";
+
+import {
+  posthogLogProvider,
+  posthogTranslationLogger,
+} from "@/instrumentation";
+import { captureTranslationGeneration } from "@/lib/posthog-ai";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -17,6 +26,45 @@ const MAX_CHARS = 500;
 // TRANSLATE_API_KEY is the shared secret the server checks, so the pod
 // isn't openly callable by anyone who finds the proxy URL.
 const REQUEST_TIMEOUT_MS = 100_000;
+
+type TranslationLogOutcome =
+  | "success"
+  | "upstream_error"
+  | "invalid_upstream_response"
+  | "request_error";
+
+function logTranslationOutcome({
+  modelSlug,
+  direction,
+  durationMs,
+  outcome,
+  upstreamStatus,
+}: {
+  modelSlug: string;
+  direction: string;
+  durationMs: number;
+  outcome: TranslationLogOutcome;
+  upstreamStatus?: number;
+}) {
+  posthogTranslationLogger?.emit({
+    body: "translation request completed",
+    severityNumber:
+      outcome === "success" ? SeverityNumber.INFO : SeverityNumber.ERROR,
+    attributes: {
+      event: "translation.request",
+      model_slug: modelSlug,
+      direction,
+      duration_ms: durationMs,
+      outcome,
+      ...(upstreamStatus && { upstream_status: upstreamStatus }),
+    },
+  });
+
+  const logProvider = posthogLogProvider;
+  if (logProvider) {
+    after(() => logProvider.forceFlush().catch(() => {}));
+  }
+}
 
 export async function POST(request: Request) {
   const apiUrl = process.env.TRANSLATE_API_URL;
@@ -47,6 +95,9 @@ export async function POST(request: Request) {
     );
   }
 
+  const traceId = randomUUID();
+  const startedAt = Date.now();
+
   try {
     const res = await fetch(`${apiUrl.replace(/\/$/, "")}/translate`, {
       method: "POST",
@@ -63,6 +114,24 @@ export async function POST(request: Request) {
     });
 
     if (!res.ok) {
+      const latencyMs = Date.now() - startedAt;
+      after(() => captureTranslationGeneration({
+        traceId,
+        model: modelSlug,
+        input: text,
+        direction,
+        latencyMs,
+        httpStatus: res.status,
+        isError: true,
+      }));
+      logTranslationOutcome({
+        modelSlug,
+        direction,
+        durationMs: latencyMs,
+        outcome: "upstream_error",
+        upstreamStatus: res.status,
+      });
+
       if (res.status === 503) {
         return NextResponse.json(
           { error: "The models are still starting up. Please try again shortly." },
@@ -77,11 +146,61 @@ export async function POST(request: Request) {
 
     const data = (await res.json()) as { translation?: string };
     if (!data.translation) {
+      const latencyMs = Date.now() - startedAt;
+      after(() => captureTranslationGeneration({
+        traceId,
+        model: modelSlug,
+        input: text,
+        direction,
+        latencyMs,
+        httpStatus: res.status,
+        isError: true,
+      }));
+      logTranslationOutcome({
+        modelSlug,
+        direction,
+        durationMs: latencyMs,
+        outcome: "invalid_upstream_response",
+        upstreamStatus: res.status,
+      });
       return NextResponse.json({ error: "Translation failed." }, { status: 502 });
     }
 
+    const latencyMs = Date.now() - startedAt;
+    after(() => captureTranslationGeneration({
+      traceId,
+      model: modelSlug,
+      input: text,
+      output: data.translation,
+      direction,
+      latencyMs,
+      httpStatus: res.status,
+    }));
+    logTranslationOutcome({
+      modelSlug,
+      direction,
+      durationMs: latencyMs,
+      outcome: "success",
+      upstreamStatus: res.status,
+    });
+
     return NextResponse.json({ translation: data.translation });
   } catch {
+    const latencyMs = Date.now() - startedAt;
+    after(() => captureTranslationGeneration({
+      traceId,
+      model: modelSlug,
+      input: text,
+      direction,
+      latencyMs,
+      isError: true,
+    }));
+    logTranslationOutcome({
+      modelSlug,
+      direction,
+      durationMs: latencyMs,
+      outcome: "request_error",
+    });
     return NextResponse.json(
       { error: "Translation service is unavailable right now." },
       { status: 502 },

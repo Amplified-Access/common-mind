@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -158,6 +159,15 @@ function Review({ language }: { language: string }) {
         ...(decision === "reject" && { reason: reason ?? undefined, note }),
         ...(decision === "correct" && { corrected_text: corrected }),
       });
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("data_lab_review_completed", {
+          decision,
+          modality: item.modality,
+          task_type: item.kind,
+          task_category: item.category,
+          ...(decision === "reject" && { rejection_reason: reason }),
+        });
+      }
       setReviewed((n) => n + 1);
     } catch (err) {
       // Someone else reviewed it first: move on rather than stopping the reviewer.

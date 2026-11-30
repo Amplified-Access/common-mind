@@ -3,6 +3,7 @@
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FirebaseError } from "firebase/app";
+import posthog from "posthog-js";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
@@ -32,10 +33,16 @@ function SignIn() {
   const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const run = async (action: () => Promise<void>) => {
+  const run = async (action: () => Promise<void>, method: "email" | "google") => {
     setBusy(true);
     try {
       await action();
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
+        posthog.capture("authentication_completed", {
+          method,
+          account_action: method === "email" ? mode : "sign-in",
+        });
+      }
     } catch (err) {
       const code = err instanceof FirebaseError ? err.code : "";
       toast.error(messages[code] ?? "Sign-in didn't work. Please try again.");
@@ -67,7 +74,7 @@ function SignIn() {
           </p>
         </div>
 
-        <button type="button" disabled={busy} onClick={() => run(signInWithGoogle)} className={secondaryButton}>
+        <button type="button" disabled={busy} onClick={() => run(signInWithGoogle, "google")} className={secondaryButton}>
           Continue with Google
         </button>
 
@@ -79,7 +86,7 @@ function SignIn() {
               toast.error("The passwords don't match. Type the same password in both fields.");
               return;
             }
-            run(() => signInWithEmail(email, password, mode === "create"));
+            run(() => signInWithEmail(email, password, mode === "create"), "email");
           }}
         >
           <label className="flex flex-col gap-1.5">
