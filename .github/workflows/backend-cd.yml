@@ -37,6 +37,11 @@ jobs:
     if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     environment: staging
+    # One deploy per service at a time, so setting SENTRY_RELEASE and railway up
+    # of two runs can't interleave. Queued deploys wait; none is cancelled.
+    concurrency:
+      group: backend-deploy-staging
+      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@v6
@@ -74,6 +79,11 @@ jobs:
     if: github.ref == 'refs/heads/production'
     runs-on: ubuntu-latest
     environment: production
+    # One deploy per service at a time, so setting SENTRY_RELEASE and railway up
+    # of two runs can't interleave. Queued deploys wait; none is cancelled.
+    concurrency:
+      group: backend-deploy-production
+      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@v6
