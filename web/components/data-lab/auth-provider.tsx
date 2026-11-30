@@ -13,6 +13,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import posthog from "posthog-js";
 
 import { firebaseAuth, firebaseConfigured } from "@/lib/firebase";
+import { resetOnSignOut } from "@/lib/posthog-identity";
 
 const posthogConfigured = Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST);
 
@@ -46,7 +47,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
             name: next.displayName ?? undefined,
           });
           identifiedUserId.current = next.uid;
-        } else if (identifiedUserId.current) {
+        } else if (resetOnSignOut(identifiedUserId.current, posthog.get_property("$user_state"))) {
           posthog.reset();
           identifiedUserId.current = null;
         }
