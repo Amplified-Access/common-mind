@@ -85,6 +85,11 @@ func TestRegisterRoutes_HandlerPanic_IsReportedToSentry(t *testing.T) {
 		t.Errorf("expected the panic error in the event's exception, got %+v", ev.Exception)
 	}
 
+	// The stack trace still reaches the code that panicked, through PanicStatus's re-panic.
+	if !stackHas(ev, "GetHealth") {
+		t.Error("expected the panicking use case (GetHealth) in the event's stack trace")
+	}
+
 	// Tracing is on: the request is also recorded as a transaction.
 	txs := recorder.byType(true)
 	if len(txs) != 1 {
@@ -93,4 +98,31 @@ func TestRegisterRoutes_HandlerPanic_IsReportedToSentry(t *testing.T) {
 	if txs[0].Transaction != "GET /health" {
 		t.Errorf("transaction name = %q, want %q", txs[0].Transaction, "GET /health")
 	}
+	// The transaction records the 500 that gin.Recovery sends, not Gin's default 200.
+	if got := txs[0].Contexts["trace"]["status"]; got != sentry.SpanStatusInternalError {
+		t.Errorf("transaction status = %v, want %v", got, sentry.SpanStatusInternalError)
+	}
+}
+
+// stackHas reports whether any stack frame of the event (exception or thread)
+// is in a function whose name contains fn.
+func stackHas(ev *sentry.Event, fn string) bool {
+	var traces []*sentry.Stacktrace
+	for _, ex := range ev.Exception {
+		traces = append(traces, ex.Stacktrace)
+	}
+	for _, th := range ev.Threads {
+		traces = append(traces, th.Stacktrace)
+	}
+	for _, st := range traces {
+		if st == nil {
+			continue
+		}
+		for _, f := range st.Frames {
+			if strings.Contains(f.Function, fn) {
+				return true
+			}
+		}
+	}
+	return false
 }

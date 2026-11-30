@@ -35,6 +35,7 @@ func (h *Handler) RegisterRoutes(rps float64, burst int, sentryOpts middleware.S
 	}
 
 	r.Use(middleware.SentryMiddleware(sentryOpts))
+	r.Use(middleware.PanicStatus())
 	r.Use(middleware.PrometheusMiddleware())
 	r.Use(middleware.RateLimit(rps, burst))
 

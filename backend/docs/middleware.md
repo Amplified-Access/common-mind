@@ -26,6 +26,7 @@ r.Use(gin.Recovery(), middleware.Logger())
 // 3. Sentry errors and tracing — inside Recovery, so it sees a panic first,
 //    reports it and re-panics for Recovery to answer 500 (observability.md)
 r.Use(middleware.SentryMiddleware(sentryOpts))
+r.Use(middleware.PanicStatus()) // a panic's transaction records 500, not 200
 // 4. Prometheus metrics collection
 r.Use(middleware.PrometheusMiddleware())
 // 5. Rate limiter (no-op when RPS <= 0)

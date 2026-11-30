@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"log/slog"
+	"net/http"
 
 	sentry "github.com/getsentry/sentry-go"
 	sentrygin "github.com/getsentry/sentry-go/gin"
@@ -69,4 +70,22 @@ func SentryMiddleware(opts SentryOptions) gin.HandlerFunc {
 		return func(c *gin.Context) { c.Next() }
 	}
 	return sentrygin.New(sentrygin.Options{Repanic: true})
+}
+
+// PanicStatus marks a response that hasn't been written as 500 when a handler
+// panics, then re-panics. Register it right after SentryMiddleware: Sentry
+// finishes the request's transaction while the panic passes through, before
+// gin.Recovery writes the 500, and would otherwise record Gin's default 200.
+func PanicStatus() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		defer func() {
+			if r := recover(); r != nil {
+				if !c.Writer.Written() {
+					c.Status(http.StatusInternalServerError)
+				}
+				panic(r)
+			}
+		}()
+		c.Next()
+	}
 }

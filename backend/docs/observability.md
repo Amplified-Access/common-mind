@@ -41,6 +41,7 @@ type SentryOptions struct {
 func TracesSampleRate(env string) float64                    // "staging"/"production" → 0.1, anything else → 1.0
 func SentryClientOptions(opts SentryOptions) sentry.ClientOptions
 func SentryMiddleware(opts SentryOptions) gin.HandlerFunc
+func PanicStatus() gin.HandlerFunc                             // marks an unwritten response 500 on panic, re-panics
 ```
 
 `SentryClientOptions` maps the struct onto the SDK:
@@ -77,12 +78,15 @@ func (h *Handler) RegisterRoutes(rps float64, burst int, sentryOpts middleware.S
 r.Use(middleware.RequestID())
 r.Use(gin.Recovery(), gin.Logger())          // debug mode; release: gin.Recovery(), middleware.Logger()
 r.Use(middleware.SentryMiddleware(sentryOpts))
+r.Use(middleware.PanicStatus())
 r.Use(middleware.PrometheusMiddleware())
 r.Use(middleware.RateLimit(rps, burst))
 r.Use(cors.New(...))                          // AllowHeaders includes sentry-trace and baggage
 ```
 
-A middleware registered later runs inside the earlier ones. `gin.Recovery()` must come **before** `SentryMiddleware`: the panic reaches Sentry first, Sentry reports and re-panics, and Recovery answers 500. With Sentry registered before Recovery, Recovery would swallow the panic and Sentry would never see it. `TestRegisterRoutes_HandlerPanic_IsReportedToSentry` guards this order.
+A middleware registered later runs inside the earlier ones. `gin.Recovery()` must come **before** `SentryMiddleware`: the panic reaches Sentry first, Sentry reports and re-panics, and Recovery answers 500. With Sentry registered before Recovery, Recovery would swallow the panic and Sentry would never see it.
+
+`PanicStatus()` sits just inside Sentry. Sentry finishes the request's transaction while the panic passes through, before Recovery writes the 500, so without it the transaction would record Gin's default 200. `PanicStatus` marks an unwritten response as 500 and re-panics; the stack trace still reaches the code that panicked. `TestRegisterRoutes_HandlerPanic_IsReportedToSentry` guards this order.
 
 CORS allows the `sentry-trace` and `baggage` request headers, which the web app's Sentry SDK adds to its calls to `NEXT_PUBLIC_BACKEND_URL`, so a page's API requests join the page's trace.
 
@@ -151,7 +155,7 @@ Locally, put them in `backend/.env` (loaded by `godotenv/autoload`). In staging/
 
 ## Checking it end to end
 
-With `SENTRY_DSN` set, a temporary route that panics (`r.GET("/sentry-test-error", func(c *gin.Context) { panic("Sentry test error " + c.Query("id")) })`) shows up within seconds:
+With `SENTRY_DSN` set, add a temporary route that panics (`r.GET("/sentry-test-error", func(c *gin.Context) { panic("Sentry test error " + c.Query("id")) })`), start the server, and call it with a run ID (`curl "localhost:8080/sentry-test-error?id=$(date +%s)"`). Defining the route sends nothing; the request does. The issue shows up within seconds:
 
 ```bash
 sentry issue list commonmind-7m/commonmind-server --query "Sentry test error" --period 1h
@@ -167,5 +171,5 @@ Tests never contact Sentry. They pass a syntactically valid DSN (`https://key@o0
 | Test | Covers |
 |---|---|
 | `internal/transport/middleware/sentry_test.go` | `TracesSampleRate` per env; `SentryClientOptions` (tracing and stack traces on, `Release` empty, transport passed through); no-op without DSN and with an invalid DSN; a panic reported with environment, release from `SENTRY_RELEASE` (`t.Setenv`) and level `fatal`, then 500 from `gin.Recovery` |
-| `internal/transport/handlers/sentry_routes_test.go` | Through the real `RegisterRoutes` chain: a panic in `HealthHandler` yields one error event and one `GET /health` transaction, and a 500 |
+| `internal/transport/handlers/sentry_routes_test.go` | Through the real `RegisterRoutes` chain: a panic in `HealthHandler` yields one error event (its stack trace reaching `GetHealth`) and one `GET /health` transaction with status `internal_error`, and a 500 |
 | `pkg/logger/sentry_test.go` | `WithSentry` returns the logger unchanged without Sentry; with it, warn and error reach Sentry (info doesn't), everything still reaches the local handler, and `ip` isn't sent |
