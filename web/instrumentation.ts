@@ -1,3 +1,7 @@
+// Runs once when a Next.js server starts (Next's instrumentation convention):
+// starts Sentry for the runtime it is in, reports errors from Server
+// Components, route handlers and Server Actions, and sets up PostHog's log export.
+import * as Sentry from "@sentry/nextjs";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
@@ -41,4 +45,14 @@ export const posthogTranslationLogger = posthogLogProvider?.getLogger(
   "posthog-translation",
 );
 
-export function register() {}
+export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    await import("./sentry.server.config");
+  }
+
+  if (process.env.NEXT_RUNTIME === "edge") {
+    await import("./sentry.edge.config");
+  }
+}
+
+export const onRequestError = Sentry.captureRequestError;
