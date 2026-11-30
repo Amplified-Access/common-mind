@@ -40,7 +40,7 @@ describe("sentryEnvironment", () => {
 
 describe("baseSentryOptions", () => {
   it("turns on errors, tracing and logs for the given DSN and environment", () => {
-    expect(baseSentryOptions({ dsn: "https://k@o1.ingest.sentry.io/2", environment: "staging", nodeEnv: "production" })).toEqual({
+    expect(baseSentryOptions({ dsn: "https://k@o1.ingest.sentry.io/2", environment: "staging", nodeEnv: "production" })).toMatchObject({
       dsn: "https://k@o1.ingest.sentry.io/2",
       environment: "staging",
       tracesSampleRate: 0.1,
@@ -57,7 +57,18 @@ describe("baseSentryOptions", () => {
     expect(baseSentryOptions({ dsn: "", environment: "development", nodeEnv: "development" }).dsn).toBeUndefined();
   });
 
-  it("never sends default personal data (IP addresses, cookies, request bodies)", () => {
-    expect(baseSentryOptions({ environment: "production", nodeEnv: "production" })).not.toHaveProperty("sendDefaultPii");
+  // Sentry 11 ignores sendDefaultPii and collects these unless dataCollection says not to.
+  it("collects no user info, cookies or HTTP bodies", () => {
+    const { dataCollection } = baseSentryOptions({ environment: "production", nodeEnv: "production" });
+    expect(dataCollection.userInfo).toBe(false);
+    expect(dataCollection.cookies).toBe(false);
+    expect(dataCollection.httpBodies).toEqual([]);
+  });
+
+  it("leaves out request headers that carry the visitor's IP address or cookies", () => {
+    const { dataCollection } = baseSentryOptions({ environment: "production", nodeEnv: "production" });
+    expect(dataCollection.httpHeaders.request.deny).toEqual(
+      expect.arrayContaining(["x-forwarded-for", "x-real-ip", "forwarded", "x-vercel-forwarded-for", "cookie"]),
+    );
   });
 });

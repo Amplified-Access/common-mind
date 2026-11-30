@@ -415,7 +415,7 @@ Sentry organisation `commonmind-7m`, two projects: `commonmind-server` (backend)
 - `web/instrumentation-client.ts` — in the browser, starts Sentry (errors, tracing, logs and Session Replay), then PostHog, and traces client-side navigations. Requests to `NEXT_PUBLIC_BACKEND_URL` carry the trace on to the backend.
 - `web/app/global-error.tsx` reports render errors no layout caught.
 
-All three runtimes share `web/lib/sentry.ts`: traces sampled at 100% in development and 10% elsewhere, no default PII (no IPs, cookies or request bodies). Session Replay records 10% of sessions and every session with an error, with all text masked and all images, video and embeds blocked (sign recordings included). Set `NEXT_PUBLIC_SENTRY_ENVIRONMENT` per Vercel environment, and `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` where the build runs, for readable stack traces. Vercel sets the release from the commit SHA itself.
+All three runtimes share `web/lib/sentry.ts`: traces sampled at 100% in development and 10% elsewhere, and no personal data: `dataCollection` turns off user info, cookies and HTTP bodies and drops the headers that carry client IPs (Sentry 11 ignores `sendDefaultPii`). Session Replay records 10% of sessions and every session with an error, with all text masked and all images, video and embeds blocked (sign recordings included). Set `NEXT_PUBLIC_SENTRY_ENVIRONMENT` per Vercel environment, and `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` where the build runs, for readable stack traces. Vercel sets the release from the commit SHA itself.
 
 ### pprof profiling
 

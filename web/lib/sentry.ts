@@ -2,8 +2,10 @@
 // (instrumentation-client.ts), Node.js (sentry.server.config.ts) and edge
 // (sentry.edge.config.ts). Pure: no Sentry import here, so it is cheap to test.
 //
-// Off unless NEXT_PUBLIC_SENTRY_DSN is set. sendDefaultPii stays off (its
-// default), so Sentry gets no IP addresses, cookies or request bodies.
+// Off unless NEXT_PUBLIC_SENTRY_DSN is set. Sentry 11 ignores sendDefaultPii
+// and collects user info, cookies, headers and HTTP bodies by default, so
+// dataCollection turns those off: no IP addresses, cookies or request bodies
+// (the text people translate, volunteers' work).
 //
 // NEXT_PUBLIC_* variables are read by their literal names in the defaults
 // below so Next can inline them into the browser bundle.
@@ -25,7 +27,20 @@ export const sentryEnvironment = ({
 }: { explicit?: string; vercel?: string; nodeEnv?: string } = {}) =>
   explicit?.trim() || vercel?.trim() || nodeEnv || "development";
 
-/** What every runtime passes to Sentry.init: errors, tracing and logs. */
+/** Request headers that carry the visitor's IP address, or their cookies. */
+const PRIVATE_REQUEST_HEADERS = [
+  "x-forwarded-for",
+  "x-real-ip",
+  "forwarded",
+  "x-vercel-forwarded-for",
+  "x-vercel-proxied-for",
+  "cf-connecting-ip",
+  "true-client-ip",
+  "x-client-ip",
+  "cookie",
+];
+
+/** What every runtime passes to Sentry.init: errors, tracing and logs, without personal data. */
 export const baseSentryOptions = ({
   dsn = process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment = sentryEnvironment(),
@@ -36,4 +51,10 @@ export const baseSentryOptions = ({
   tracesSampleRate: tracesSampleRate(nodeEnv),
   enableLogs: true,
   debug: false,
+  dataCollection: {
+    userInfo: false,
+    cookies: false,
+    httpBodies: [],
+    httpHeaders: { request: { deny: PRIVATE_REQUEST_HEADERS }, response: true },
+  },
 });
