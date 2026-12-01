@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -9,6 +9,7 @@ import type { BenchmarkEntry } from "@/components/benchmarks/data";
 import { FramedCard, HALO } from "@/components/system/framed-card";
 import { ArrowLink, StatusDot } from "@/components/system/primitives";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export type Ecosystem = {
   code: string;

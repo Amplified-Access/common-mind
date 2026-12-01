@@ -2,7 +2,6 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart as RechartsRadar } from "recharts";
 
@@ -10,6 +9,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { FilterSelect } from "@/components/system/filters";
 
 import { radarAxes, type RadarScores } from "./civicbench-preview";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 type RadarModel = { slug: string; name: string; scores: RadarScores };
 

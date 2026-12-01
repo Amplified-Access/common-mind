@@ -1,10 +1,10 @@
 "use client";
 
 import createGlobe from "cobe";
-import { useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const LABEL_SIDE = {
   top: "bottom-[anchor(top)] left-[anchor(center)] mb-2 -translate-x-1/2",

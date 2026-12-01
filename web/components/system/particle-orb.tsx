@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import { Geometry, Mesh, Program, Renderer } from "ogl";
 import { useEffect, useRef, useState } from "react";
 
@@ -13,6 +12,7 @@ import {
   type OrbVariantName,
 } from "@/components/system/orb-variants";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 // A sphere of dots drawn with WebGL, in one of the looks in orb-variants.
 // The dots are laid out once and moved every frame on the GPU. `energy`

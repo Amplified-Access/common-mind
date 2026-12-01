@@ -1,11 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { Container } from "@/components/common/container";
 import { ArrowLink } from "@/components/system/primitives";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export type TourPanel = {
   id: string;

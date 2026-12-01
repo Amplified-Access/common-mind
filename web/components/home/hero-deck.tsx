@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { workedExamples } from "@/components/civic/data";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { Funnel, type Outcome, type Stage } from "./funnel";
 import { PIPELINE_STAGES, StageReveal } from "./pipeline-stage";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 type DeckCard =
   | { kind: "stage"; id: string; label: React.ReactNode; stages: number[]; dwell: number }

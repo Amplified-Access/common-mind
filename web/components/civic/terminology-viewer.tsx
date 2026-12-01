@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { terminology } from "./data";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 // expression → English → civic concept → context
 function TerminologyViewer() {

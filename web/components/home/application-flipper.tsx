@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { CmsLogo } from "@/components/system/cms-logo";
 import { FRAME, FRAME_PANELS } from "@/components/system/framed-card";
 import type { Application } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 // How long each application holds before the thumbnail flips to the next.
 const HOLD_MS = 2800;

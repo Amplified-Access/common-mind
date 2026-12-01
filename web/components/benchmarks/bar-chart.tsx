@@ -1,11 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import type { BenchmarkEntry } from "./data";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 type BarChartProps = {
   /** The metric's name, shown beside the score column. */

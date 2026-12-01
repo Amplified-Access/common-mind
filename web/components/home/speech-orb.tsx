@@ -2,11 +2,11 @@
 
 import { Mic01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { ParticleOrb } from "@/components/system/particle-orb";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 // The orb mid-recording: a clock counts up in the pill at its centre while
 // a made-up speech rhythm, phrases of syllables with pauses between, swells
