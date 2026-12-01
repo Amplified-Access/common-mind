@@ -1,11 +1,12 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
 import type { BenchmarkEntry } from "./data";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 // Parameters (log scale) vs BLEU on the same FLORES-200 split. Only models
 // with publicly disclosed parameter counts are plotted.

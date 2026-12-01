@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
 import type { WorkedExample } from "@/components/civic/data";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 // The civic speech pipeline, one stage at a time: voice → transcription →
 // translation → civic record. Each stage is drawn as the thing it produces,
