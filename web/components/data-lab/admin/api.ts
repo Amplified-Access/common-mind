@@ -45,8 +45,13 @@ async function adminGet<T>(path: string, password: string): Promise<AdminResult<
     return body?.error?.code === "not_found" ? { status: "not_found" } : { status: "unavailable" };
   }
   if (!res.ok) return { status: "unavailable" };
-  const body = (await res.json()) as { data: T };
-  return { status: "ok", data: body.data };
+  // The timeout also covers reading the body, so it can fire here after the headers arrived.
+  try {
+    const body = (await res.json()) as { data: T };
+    return { status: "ok", data: body.data };
+  } catch {
+    return { status: "unavailable" };
+  }
 }
 
 /** Sets a volunteer's level in a language they joined. */
