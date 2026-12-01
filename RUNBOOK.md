@@ -172,7 +172,7 @@ Run through this before going live.
 - [ ] `FIREBASE_SERVICE_ACCOUNT_JSON` in production is the production project's key, not a dev key
 
 ### Observability
-- [ ] `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (web) are set — you want errors reported from day one
+- [ ] `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (web and Data Lab) are set — you want errors reported from day one
 - [ ] The `/health` endpoint returns `200` after deploying (confirms DB connectivity)
 - [ ] Grafana is accessible and the **Backend Overview** dashboard shows live data (`http://<host>:3001`)
 
@@ -403,7 +403,7 @@ cd backend && make docker-run   # starts Postgres + Prometheus + Grafana
 
 ### Sentry error tracking
 
-Sentry organisation `commonmind-7m`, two projects: `commonmind-server` (backend) and `commonmind-frontend` (web). Set `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (web) to each project's DSN; either one empty turns Sentry off for that app.
+Sentry organisation `commonmind-7m`, two projects: `commonmind-server` (backend) and `commonmind-frontend` (web and the standalone Data Lab). Set `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (web, `datalab/`) to the project's DSN; an empty one turns Sentry off for that app.
 
 **Backend** (`backend/docs/observability.md`): the Gin middleware reports handler panics (with stack traces) and traces requests, tagged with `ENV` as the environment. Traces are sampled at 10% in `staging`/`production`, 100% otherwise. Warnings and errors from `slog` also go to Sentry Logs (without client IPs). The release comes from `SENTRY_RELEASE`. On shutdown the backend flushes buffered events for up to 2 seconds.
 
@@ -415,7 +415,9 @@ Sentry organisation `commonmind-7m`, two projects: `commonmind-server` (backend)
 - `web/instrumentation-client.ts` — in the browser, starts Sentry (errors, tracing, logs and Session Replay), then PostHog, and traces client-side navigations. Requests to `NEXT_PUBLIC_BACKEND_URL` carry the trace on to the backend.
 - `web/app/global-error.tsx` reports render errors no layout caught.
 
-All three runtimes share `web/lib/sentry.ts`: traces sampled at 100% in development and 10% elsewhere, and no personal data: `dataCollection` turns off user info, cookies and HTTP bodies and drops the headers that carry client IPs (Sentry 11 ignores `sendDefaultPii`). Session Replay records 10% of sessions and every session with an error, with all text masked and all images, video and embeds blocked (sign recordings included). Set `NEXT_PUBLIC_SENTRY_ENVIRONMENT` per Vercel environment, and `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` where the build runs, for readable stack traces. Vercel sets the release from the commit SHA itself.
+**Data Lab** (`datalab/`): the same setup without PostHog — `instrumentation.ts`, `instrumentation-client.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `app/global-error.tsx` and `lib/sentry.ts`, with the same options as the website. Its events carry the tag `app: datalab`, so they can be filtered apart from the website's in `commonmind-frontend`. Its variables are listed in `datalab/.env.example`.
+
+All three runtimes share `web/lib/sentry.ts` (`datalab/lib/sentry.ts` in the Data Lab): traces sampled at 100% in development and 10% elsewhere, and no personal data: `dataCollection` turns off user info, cookies and HTTP bodies and drops the headers that carry client IPs (Sentry 11 ignores `sendDefaultPii`). Session Replay records 10% of sessions and every session with an error, with all text masked and all images, video and embeds blocked (sign recordings included). Set `NEXT_PUBLIC_SENTRY_ENVIRONMENT` per Vercel environment, and `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` where the build runs, for readable stack traces. Vercel sets the release from the commit SHA itself.
 
 ### pprof profiling
 

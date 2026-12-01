@@ -18,7 +18,7 @@ sources:
 
 # Observability (Sentry)
 
-Sentry receives handler panics (error events), request traces (transactions) and warning/error logs. The Sentry project is `commonmind-server` in the `commonmind-7m` organisation; the web app reports to `commonmind-frontend` (see `RUNBOOK.md`). Prometheus metrics and pprof are covered in [routing](routing.md).
+Sentry receives handler panics (error events), request traces (transactions) and warning/error logs. The Sentry project is `commonmind-server` in the `commonmind-7m` organisation; the web app and the standalone Data Lab report to `commonmind-frontend` (see `RUNBOOK.md`). Prometheus metrics and pprof are covered in [routing](routing.md).
 
 ## Sentry SDK
 
@@ -88,7 +88,7 @@ A middleware registered later runs inside the earlier ones. `gin.Recovery()` mus
 
 `PanicStatus()` sits just inside Sentry. Sentry finishes the request's transaction while the panic passes through, before Recovery writes the 500, so without it the transaction would record Gin's default 200. `PanicStatus` marks an unwritten response as 500 and re-panics; the stack trace still reaches the code that panicked. `TestRegisterRoutes_HandlerPanic_IsReportedToSentry` guards this order.
 
-CORS allows the `sentry-trace` and `baggage` request headers, which the web app's Sentry SDK adds to its calls to `NEXT_PUBLIC_BACKEND_URL`, so a page's API requests join the page's trace.
+CORS allows the `sentry-trace` and `baggage` request headers, which the Sentry SDK in the web app and the Data Lab adds to their calls to `NEXT_PUBLIC_BACKEND_URL`, so a page's API requests join the page's trace.
 
 ## Wiring (`internal/server/server.go`)
 

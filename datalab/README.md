@@ -27,6 +27,9 @@ pnpm dev                     # → http://localhost:3001
   `BLUEPRINT_WS_ALLOWED_ORIGIN` (both comma-separated).
 - Add its domain in Firebase Console → Authentication → Settings → Authorized
   domains, or Google sign-in is refused.
+- Optional: set `NEXT_PUBLIC_SENTRY_DSN` for error tracking, tracing and
+  Session Replay (see `RUNBOOK.md` → Sentry error tracking). Events are tagged
+  `app: datalab`.
 
 ## Keeping it in step with web/
 
