@@ -20,3 +20,9 @@ overrides:
   'source-map-js@<1.2.2': ^1.2.2
   'undici@>=7.0.0 <7.30.1': ^7.30.1
   'zod@<4.6.6': ^4.6.6
+  'cross-spawn@>=7.0.0 <7.1.0': ^7.1.0
+  'ws@>=8.0.0 <8.23.0': ^8.23.0
+  'websocket-driver@<0.8.1': ^0.8.1
+  # A major bump: @sanity/cli asks for tar ^7, and every 7.x is vulnerable.
+  # It only calls `x`/`extract` (and `c`), which v8 keeps; v8 needs Node 22+.
+  'tar@<8.0.2': ^8.0.2
