@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, HandIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -18,6 +18,7 @@ export type LanguageEntry = {
   tagline: string;
   models: number;
   datasets: number;
+  signed?: boolean;
 };
 
 const ALL = "all";
@@ -109,7 +110,7 @@ function LanguageGrid({ entries }: { entries: LanguageEntry[] }) {
                     <span className="text-[1.75rem] leading-none tracking-[-0.01em]">{e.name}</span>
                     {e.endonym && <span className="font-mono text-sm text-faint">·{e.endonym}</span>}
                   </span>
-                  <WaveMark />
+                  {e.signed ? <HandMark /> : <WaveMark />}
                 </div>
                 <p className="max-w-xs text-sm text-pretty text-faint">{e.tagline}</p>
                 <p className="font-mono text-sm text-signal">
@@ -118,7 +119,7 @@ function LanguageGrid({ entries }: { entries: LanguageEntry[] }) {
                     : "Open for contributors"}
                 </p>
                 <div className="mt-auto flex items-center justify-between gap-4">
-                  <TagChain tags={[e.branch, e.regions[0]]} size="sm" />
+                  <TagChain tags={[e.branch, e.regions[0]].filter(Boolean)} size="sm" />
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-signal text-background transition-transform group-hover:translate-x-0.5">
                     <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.5} className="size-5" />
                   </span>
@@ -150,6 +151,11 @@ function WaveMark() {
       ))}
     </svg>
   );
+}
+
+// An open hand: the language as it is signed.
+function HandMark() {
+  return <HugeiconsIcon icon={HandIcon} aria-hidden strokeWidth={2} className="size-9 shrink-0 text-foreground" />;
 }
 
 export { LanguageGrid };

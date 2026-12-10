@@ -1,19 +1,19 @@
 import { cn } from "@/lib/utils";
 
+import { stageOf, type Verb } from "./stage";
+
 // One language's sentence pairs as a share of the sentences available to
-// translate: verified, then in review, then the untranslated rest. The three
+// translate: verified, then in review, then the rest, ready. Above the bar,
+// the furthest stage reached (stage.ts). The three
 // are stages of one process, so they're one hue in ordered steps (validated
 // for the dark card surface); text stays in text colors.
 const SEGMENTS = {
   verified: { label: "Verified", fill: "bg-signal", swatch: "bg-signal" },
   review: { label: "In review", fill: "bg-[#806a00]", swatch: "bg-[#806a00]" },
-  rest: { label: "Still to do", fill: "bg-[#2e2808]", swatch: "bg-[#2e2808]" },
+  rest: { label: "Ready", fill: "bg-[#2e2808]", swatch: "bg-[#2e2808]" },
 } as const;
 
 type Counts = { available: number; translated: number; verified: number };
-
-/** What the work is: translating sentences, or signing words and sentences. */
-type Verb = "translated" | "signed";
 
 const share = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
 
@@ -33,9 +33,9 @@ function PairsBar({
   language,
   verb = "translated",
 }: Counts & { language: string; verb?: Verb }) {
-  const items = verb === "signed" ? "words and sentences" : "sentences";
   const review = Math.max(translated - verified, 0);
   const rest = Math.max(available - translated, 0);
+  const stage = stageOf({ available, translated, verified }, verb);
   const parts = [
     { key: "verified" as const, value: verified },
     { key: "review" as const, value: review },
@@ -46,18 +46,14 @@ function PairsBar({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xl tabular-nums">
-          {percent(verified, available)} <span className="text-sm text-subtle">verified</span>
-        </span>
-        <span className="font-mono text-[11px] text-faint tabular-nums">
-          {n(translated)} of {n(available)} {verb}
-        </span>
+      <div className="flex flex-col gap-1">
+        <span className="text-xl tabular-nums">{stage.headline}</span>
+        <span className="font-mono text-[11px] text-faint tabular-nums">{stage.detail}</span>
       </div>
 
       <div
         role="img"
-        aria-label={`${language}: ${n(verified)} verified, ${n(review)} in review, ${n(rest)} not yet ${verb}, of ${n(available)} ${items}`}
+        aria-label={`${language}: ${n(verified)} verified, ${n(review)} in review, ${n(rest)} ready, of ${n(available)} phrases`}
         className="flex h-2.5 gap-0.5"
       >
         {parts.length === 0 ? (

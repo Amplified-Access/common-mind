@@ -26,10 +26,17 @@ const LanguagesPage = async () => {
       tagline: details.tagline,
       models: models.length,
       datasets: datasets.filter((d) => d.languages.includes(language.name)).length,
+      signed: language.signed,
     };
   });
 
   const { stats } = copy;
+  const figures = [
+    { label: stats.languages.label, value: String(languages.length) },
+    stats.countries,
+    stats.datasets,
+    stats.models,
+  ];
 
   return (
     <>
@@ -45,7 +52,7 @@ const LanguagesPage = async () => {
                 {copy.hero.lede}
               </p>
               <dl className="grid grid-cols-[11rem_auto] gap-y-6 pt-4">
-                {[stats.languages, stats.countries, stats.datasets, stats.models].map((stat) => (
+                {figures.map((stat) => (
                   <div key={stat.label} className="flex flex-col-reverse gap-1">
                     <dt className="font-mono text-[13px]">{stat.label}</dt>
                     <dd className="font-mono text-[1.625rem] leading-tight text-signal">{stat.value}</dd>

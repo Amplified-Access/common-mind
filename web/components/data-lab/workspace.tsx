@@ -6,6 +6,7 @@ import { FramedCard } from "@/components/system/framed-card";
 import { Eyebrow } from "@/components/system/primitives";
 
 import { useVolunteerReady } from "./lab-app";
+import { languageName } from "./language-names";
 import { PairsBar } from "./pairs-bar";
 import { primaryButton, secondaryButton } from "./styles";
 import { canReview } from "./types";
@@ -41,13 +42,13 @@ function Workspace() {
                 <div className="flex flex-col gap-1">
                   <span className="text-h3">{lang?.native_name ?? m.language_code}</span>
                   <span className="font-mono text-xs text-faint">
-                    {lang?.name} · {levelLabel[m.level]}
+                    {languageName(lang, m.language_code)} · {levelLabel[m.level]}
                   </span>
                 </div>
                 {p &&
                   (m.modality === "signed" ? (
                     <PairsBar
-                      language={lang?.name ?? m.language_code}
+                      language={languageName(lang, m.language_code)}
                       verb="signed"
                       available={p.available}
                       translated={p.signed}
@@ -55,7 +56,7 @@ function Workspace() {
                     />
                   ) : (
                     <PairsBar
-                      language={lang?.name ?? m.language_code}
+                      language={languageName(lang, m.language_code)}
                       available={p.available}
                       translated={p.translated}
                       verified={p.verified}

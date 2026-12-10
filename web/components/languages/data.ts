@@ -9,6 +9,8 @@ export type Language = {
   location: [number, number];
   /** Codes used to match datasets and research. */
   tags: string[];
+  /** A sign language, signed with the hands and face, rather than spoken. */
+  signed?: boolean;
 };
 
 export const languages: Language[] = [
@@ -71,6 +73,22 @@ export const languages: Language[] = [
     name: "Karimojong",
     location: [2.53, 34.66],
     tags: ["Karimojong"],
+  },
+  // Sign languages, each its own language with its own ISO 639-3 code. The
+  // /sign avatar signs in both (lib/sign/languages.ts).
+  {
+    code: "ugn",
+    name: "Uganda Sign Language",
+    location: [0.31, 32.62],
+    tags: ["Uganda Sign Language", "USL"],
+    signed: true,
+  },
+  {
+    code: "xki",
+    name: "Kenyan Sign Language",
+    location: [-1.29, 36.82],
+    tags: ["Kenyan Sign Language", "KSL"],
+    signed: true,
   },
 ];
 
