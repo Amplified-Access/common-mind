@@ -26,6 +26,7 @@ const LanguagesPage = async () => {
       tagline: details.tagline,
       models: models.length,
       datasets: datasets.filter((d) => d.languages.includes(language.name)).length,
+      signed: language.signed,
     };
   });
 
