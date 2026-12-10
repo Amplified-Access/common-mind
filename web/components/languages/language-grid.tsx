@@ -119,7 +119,7 @@ function LanguageGrid({ entries }: { entries: LanguageEntry[] }) {
                     : "Open for contributors"}
                 </p>
                 <div className="mt-auto flex items-center justify-between gap-4">
-                  <TagChain tags={[e.branch, e.regions[0]]} size="sm" />
+                  <TagChain tags={[e.branch, e.regions[0]].filter(Boolean)} size="sm" />
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-signal text-background transition-transform group-hover:translate-x-0.5">
                     <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.5} className="size-5" />
                   </span>
