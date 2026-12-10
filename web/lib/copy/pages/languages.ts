@@ -12,7 +12,7 @@ export const languages = {
   // The figures beside the globe, each a value over its label. Editors set
   // the numbers here; nothing counts them from the data.
   stats: {
-    languages: { value: "9", label: "Languages" },
+    languages: { value: "12", label: "Languages" },
     countries: { value: "6", label: "Countries" },
     datasets: { value: "11", label: "Datasets" },
     models: { value: "4", label: "Open models" },
