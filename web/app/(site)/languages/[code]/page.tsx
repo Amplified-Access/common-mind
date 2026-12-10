@@ -140,7 +140,8 @@ const LanguagePage = async ({ params }: PageProps) => {
               ))}
             </ul>
             <div>
-              <LinkButton href="/data-lab" arrow>
+              {/* The Data Lab collects written translations; sign languages are built on /sign. */}
+              <LinkButton href={language.signed ? "/sign" : "/data-lab"} arrow>
                 {copy.contribute.cta}
               </LinkButton>
             </div>
