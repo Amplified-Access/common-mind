@@ -5,14 +5,14 @@ import { stageOf } from "./stage";
 describe("stageOf", () => {
   it("counts what is ready while nothing is translated", () => {
     expect(stageOf({ available: 10368, translated: 0, verified: 0 })).toEqual({
-      headline: "10,368 sentences ready",
-      detail: "English civic sentences, ready to translate",
+      headline: "10,368 phrases ready",
+      detail: "English civic phrases, ready to translate",
     });
   });
 
   it("counts translations while they are under 1%", () => {
     expect(stageOf({ available: 10368, translated: 42, verified: 0 })).toEqual({
-      headline: "42 sentences translated",
+      headline: "42 phrases translated",
       detail: "of 10,368 ready",
     });
   });
@@ -40,7 +40,7 @@ describe("stageOf", () => {
 
   it("says sentences are on the way when none are loaded", () => {
     expect(stageOf({ available: 0, translated: 0, verified: 0 })).toEqual({
-      headline: "Sentences on the way",
+      headline: "Phrases on the way",
       detail: "Being prepared from open sources",
     });
   });
@@ -60,6 +60,6 @@ describe("stageOf", () => {
   });
 
   it("uses the singular for one", () => {
-    expect(stageOf({ available: 10368, translated: 1, verified: 0 }).headline).toBe("1 sentence translated");
+    expect(stageOf({ available: 10368, translated: 1, verified: 0 }).headline).toBe("1 phrase translated");
   });
 });

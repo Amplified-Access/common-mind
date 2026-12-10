@@ -33,7 +33,6 @@ function PairsBar({
   language,
   verb = "translated",
 }: Counts & { language: string; verb?: Verb }) {
-  const items = verb === "signed" ? "phrases" : "sentences";
   const review = Math.max(translated - verified, 0);
   const rest = Math.max(available - translated, 0);
   const stage = stageOf({ available, translated, verified }, verb);
@@ -54,7 +53,7 @@ function PairsBar({
 
       <div
         role="img"
-        aria-label={`${language}: ${n(verified)} verified, ${n(review)} in review, ${n(rest)} ready, of ${n(available)} ${items}`}
+        aria-label={`${language}: ${n(verified)} verified, ${n(review)} in review, ${n(rest)} ready, of ${n(available)} phrases`}
         className="flex h-2.5 gap-0.5"
       >
         {parts.length === 0 ? (

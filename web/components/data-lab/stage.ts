@@ -5,7 +5,7 @@
 
 type Counts = { available: number; translated: number; verified: number };
 
-/** What the work is: translating sentences, or signing phrases (words and sentences). */
+/** What the work is: translating phrases, or signing them. */
 export type Verb = "translated" | "signed";
 
 export type Stage = { headline: string; detail: string };
@@ -13,17 +13,19 @@ export type Stage = { headline: string; detail: string };
 const n = (v: number) => v.toLocaleString("en-US");
 const share = (part: number, whole: number) => (part / whole) * 100;
 
-const UNITS = {
-  translated: { one: "sentence", many: "sentences", source: "English civic sentences", task: "translate" },
-  signed: { one: "phrase", many: "phrases", source: "English phrases", task: "sign" },
+// A phrase is a word or a sentence: written languages translate sentences,
+// sign languages sign words too.
+const SOURCES = {
+  translated: { source: "English civic phrases", task: "translate" },
+  signed: { source: "English phrases", task: "sign" },
 } as const;
 
 export function stageOf({ available, translated, verified }: Counts, verb: Verb = "translated"): Stage {
-  const unit = UNITS[verb];
-  const items = (v: number) => `${n(v)} ${v === 1 ? unit.one : unit.many}`;
+  const unit = SOURCES[verb];
+  const items = (v: number) => `${n(v)} ${v === 1 ? "phrase" : "phrases"}`;
 
   if (available === 0) {
-    return { headline: `${verb === "signed" ? "Phrases" : "Sentences"} on the way`, detail: "Being prepared from open sources" };
+    return { headline: "Phrases on the way", detail: "Being prepared from open sources" };
   }
   if (share(verified, available) >= 1) {
     return {
