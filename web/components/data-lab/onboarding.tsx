@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { dataLabApi } from "./api";
 import { useAuth } from "./auth-provider";
 import { CONSENT_VERSION, consentPoints } from "./consent";
+import { languageName } from "./language-names";
 import { fieldClasses, primaryButton } from "./styles";
 import type { Language, Volunteer } from "./types";
 
@@ -103,7 +104,7 @@ function Onboarding({ languages, volunteer, onDone }: OnboardingProps) {
                   >
                     <span className="flex flex-col">
                       <span className="text-sm">{l.native_name}</span>
-                      <span className="font-mono text-[11px] text-faint">{l.name}</span>
+                      <span className="font-mono text-[11px] text-faint">{languageName(l, l.code)}</span>
                     </span>
                     <input
                       type="checkbox"

@@ -1,6 +1,6 @@
 import { FramedCard } from "@/components/system/framed-card";
-import { SIGN_LANGUAGE_ABBR } from "@/lib/sign/abbreviations";
 
+import { languageName } from "./language-names";
 import { PairsBar, PairsLegend } from "./pairs-bar";
 import type { Language, LanguageProgress } from "./types";
 
@@ -27,15 +27,14 @@ function LanguageBoard({
                 <div className="flex flex-col gap-1">
                   <span className="text-lg">{l.native_name}</span>
                   <span className="font-mono text-[11px] text-faint">
-                    {/* A sign language's name is the same in itself; its abbreviation says more. */}
-                    {(l.modality === "signed" && SIGN_LANGUAGE_ABBR[l.code]) || l.name}
+                    {languageName(l, l.code)}
                   </span>
                 </div>
                 {l.modality === "signed" ? (
                   <div className="mt-auto flex flex-col gap-3">
                     <span className="font-mono text-[11px] text-faint">English phrases, signed</span>
                     <PairsBar
-                      language={l.name}
+                      language={languageName(l, l.code)}
                       verb="signed"
                       available={p?.available ?? 0}
                       translated={p?.signed ?? 0}
