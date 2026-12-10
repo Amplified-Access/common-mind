@@ -47,14 +47,16 @@ describe("stageOf", () => {
 
   it("speaks of signing for a sign language", () => {
     expect(stageOf({ available: 500, translated: 0, verified: 0 }, "signed")).toEqual({
-      headline: "500 words and sentences ready",
-      detail: "English words and sentences, ready to sign",
+      headline: "500 phrases ready",
+      detail: "English phrases, ready to sign",
     });
     expect(stageOf({ available: 500, translated: 3, verified: 0 }, "signed")).toEqual({
-      headline: "3 words and sentences signed",
+      headline: "3 phrases signed",
       detail: "of 500 ready",
     });
     expect(stageOf({ available: 500, translated: 100, verified: 0 }, "signed").headline).toBe("20% signed");
+    expect(stageOf({ available: 500, translated: 1, verified: 0 }, "signed").headline).toBe("1 phrase signed");
+    expect(stageOf({ available: 0, translated: 0, verified: 0 }, "signed").headline).toBe("Phrases on the way");
   });
 
   it("uses the singular for one", () => {

@@ -31,7 +31,7 @@ function LanguageBoard({
                 </div>
                 {l.modality === "signed" ? (
                   <div className="mt-auto flex flex-col gap-3">
-                    <span className="font-mono text-[11px] text-faint">English words and sentences, signed</span>
+                    <span className="font-mono text-[11px] text-faint">English phrases, signed</span>
                     <PairsBar
                       language={l.name}
                       verb="signed"

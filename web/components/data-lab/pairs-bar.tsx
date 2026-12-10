@@ -33,7 +33,7 @@ function PairsBar({
   language,
   verb = "translated",
 }: Counts & { language: string; verb?: Verb }) {
-  const items = verb === "signed" ? "words and sentences" : "sentences";
+  const items = verb === "signed" ? "phrases" : "sentences";
   const review = Math.max(translated - verified, 0);
   const rest = Math.max(available - translated, 0);
   const stage = stageOf({ available, translated, verified }, verb);
