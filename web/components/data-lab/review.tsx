@@ -15,6 +15,7 @@ import { ApiError, dataLabApi } from "./api";
 import { useAuth } from "./auth-provider";
 import { BackLink } from "./back-link";
 import { CharacterPalette } from "./character-palette";
+import { languageHeading, languageName } from "./language-names";
 import { SignReplay } from "./sign-replay-lazy";
 import { fieldClasses, primaryButton, quietButton, secondaryButton } from "./styles";
 import type { Language, RejectReason, ReviewItem } from "./types";
@@ -191,7 +192,7 @@ function Review({ language }: { language: string }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-3">
           <BackLink href="/data-lab/workspace" label="Workspace" className="self-start" />
-          <h1 className="text-h2">Review · {target?.native_name ?? language}</h1>
+          <h1 className="text-h2">Review · {languageHeading(target, language)}</h1>
         </div>
         {reviewed > 0 && <span className="font-mono text-xs text-subtle">{reviewed} reviewed this session</span>}
       </div>
@@ -200,7 +201,7 @@ function Review({ language }: { language: string }) {
 
       {view.status === "empty" && (
         <FramedCard panelsClassName="bg-[#1c1a0e] p-6 sm:p-8">
-          <p className="text-lg">Nothing is waiting for review in {target?.name ?? language}.</p>
+          <p className="text-lg">Nothing is waiting for review in {languageName(target, language)}.</p>
           <p className="pt-2 text-sm text-subtle">New contributions appear here as volunteers submit them.</p>
         </FramedCard>
       )}
@@ -243,7 +244,7 @@ function Review({ language }: { language: string }) {
                       : view.item.kind === "translate"
                         ? "Translation"
                         : "Answer"}{" "}
-                  · {target?.name ?? language}
+                  · {languageName(target, language)}
                 </Eyebrow>
                 {view.item.pasted && (
                   <span className="inline-flex h-6 items-center rounded-full border border-line-strong px-2.5 font-mono text-[11px] leading-none text-subtle">
@@ -255,7 +256,7 @@ function Review({ language }: { language: string }) {
                 <>
                   <p className="text-sm text-subtle">
                     Play the video, and check it signs the {view.item.kind === "word" ? "word" : "sentence"} clearly,
-                    as a signer of {target?.name ?? language} would. The avatar signs along from the tracking.
+                    as a signer of {languageName(target, language)} would. The avatar signs along from the tracking.
                   </p>
                   <SignToWatch
                     key={view.item.contribution_id}
@@ -284,7 +285,7 @@ function Review({ language }: { language: string }) {
                     onChange={(e) => setCorrected(e.target.value.slice(0, 2000))}
                     rows={5}
                     autoFocus
-                    aria-label={`Corrected text in ${target?.name ?? language}`}
+                    aria-label={`Corrected text in ${languageName(target, language)}`}
                     className="min-h-36 w-full resize-none rounded-inset border border-signal/60 bg-background p-3 text-xl leading-snug text-foreground outline-none focus:border-signal"
                   />
                   <CharacterPalette

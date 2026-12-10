@@ -16,6 +16,7 @@ import { useAuth } from "./auth-provider";
 import { BackLink } from "./back-link";
 import { CharacterPalette } from "./character-palette";
 import { videoConsentPoints, voiceConsentPoints } from "./consent";
+import { languageHeading, languageName } from "./language-names";
 import { SignRecorder, type SignTake } from "./sign-recorder";
 import { primaryButton, quietButton } from "./styles";
 import type { Language, Modality, Task } from "./types";
@@ -232,7 +233,7 @@ function Contribute({ language }: { language: string }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-3">
             <BackLink href="/data-lab/workspace" label="Workspace" className="self-start" />
-            <h1 className="text-h2">{target?.native_name ?? language}</h1>
+            <h1 className="text-h2">{languageHeading(target, language)}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {submitted > 0 && (
@@ -294,13 +295,13 @@ function Contribute({ language }: { language: string }) {
             <FramedCard panelsClassName="bg-[#1c1a0e] p-6 sm:p-8">
               {modality === "video" ? (
                 <>
-                  <p className="text-lg">You&apos;ve signed every word and sentence in {target?.name ?? language} for now.</p>
+                  <p className="text-lg">You&apos;ve signed every phrase in {languageName(target, language)} for now.</p>
                   <p className="pt-2 text-sm text-subtle">New words are added regularly. Check back soon.</p>
                 </>
               ) : modality === "audio" ? (
                 <>
                   <p className="text-lg">
-                    No verified translations in {target?.name ?? language} are waiting to be recorded.
+                    No verified translations in {languageName(target, language)} are waiting to be recorded.
                   </p>
                   <p className="pt-2 text-sm text-subtle">
                     Recording opens as translations are verified. Write some meanwhile, or check back soon.
@@ -308,7 +309,7 @@ function Contribute({ language }: { language: string }) {
                 </>
               ) : (
                 <>
-                  <p className="text-lg">You&apos;ve done every task in {target?.name ?? language} for now.</p>
+                  <p className="text-lg">You&apos;ve done every task in {languageName(target, language)} for now.</p>
                   <p className="pt-2 text-sm text-subtle">New items are added regularly. Check back soon.</p>
                 </>
               )}
@@ -334,7 +335,7 @@ function Contribute({ language }: { language: string }) {
                 {view.status === "task" ? (
                   <>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <Eyebrow>Sign in {target?.name ?? language}</Eyebrow>
+                      <Eyebrow>Sign in {languageName(target, language)}</Eyebrow>
                       <span className="font-mono text-xs text-faint">{categoryLabel(view.task.category)}</span>
                       {submitted > 0 && (
                         <span className="ml-auto font-mono text-xs text-subtle">
@@ -397,10 +398,10 @@ function Contribute({ language }: { language: string }) {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Eyebrow>
                     {modality === "audio"
-                      ? `Read aloud in ${target?.name ?? language}`
+                      ? `Read aloud in ${languageName(target, language)}`
                       : view.task.kind === "translate"
                         ? `Translate from ${nameOf(view.task.text_language)}`
-                        : `Write in ${target?.name ?? language}`}
+                        : `Write in ${languageName(target, language)}`}
                   </Eyebrow>
                   <span className="font-mono text-xs text-faint">{categoryLabel(view.task.category)}</span>
                 </div>
@@ -436,7 +437,7 @@ function Contribute({ language }: { language: string }) {
                 ) : (
                   <>
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-faint">{target?.name ?? language}</span>
+                      <span className="font-mono text-xs text-faint">{languageName(target, language)}</span>
                       <span className="font-mono text-xs text-faint tabular-nums">
                         {text.length}/{MAX_CHARS}
                       </span>
@@ -449,7 +450,7 @@ function Contribute({ language }: { language: string }) {
                       onPaste={() => setPasted(true)}
                       rows={7}
                       autoFocus
-                      aria-label={`Your text in ${target?.name ?? language}`}
+                      aria-label={`Your text in ${languageName(target, language)}`}
                       placeholder={view.task.kind === "translate" ? "Write the translation" : "Write your answer"}
                       className="min-h-0 w-full flex-1 resize-none bg-transparent text-xl leading-snug text-foreground outline-none placeholder:text-foreground/25"
                     />
