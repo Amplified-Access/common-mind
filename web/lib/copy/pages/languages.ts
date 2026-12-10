@@ -9,10 +9,11 @@ export const languages = {
     title: "Explore civic AI by language",
     lede: "Each language is an ecosystem of its own, expore the open models, civic discourse datasets, benchmarks, terminology, and research supporting AI development across languages beyond the mainstream.",
   },
-  // The figures beside the globe, each a value over its label. Editors set
-  // the numbers here; nothing counts them from the data.
+  // The figures beside the globe, each a value over its label. The page
+  // counts the languages from the language list; editors set the other
+  // numbers here.
   stats: {
-    languages: { value: "12", label: "Languages" },
+    languages: { label: "Languages" },
     countries: { value: "6", label: "Countries" },
     datasets: { value: "11", label: "Datasets" },
     models: { value: "4", label: "Open models" },
