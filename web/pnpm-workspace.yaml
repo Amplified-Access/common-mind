@@ -14,15 +14,20 @@ overrides:
   'brace-expansion@>=4.0.0 <5.0.12': ^5.0.12
   'js-yaml@<3.15.2': ^3.15.2
   'js-yaml@>=4.0.0 <4.3.2': ^4.3.2
-  'minimatch@>=7.0.0 <11.0.1': ^11.0.1
+  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
   're2js@<2.8.7': ^2.8.7
   'smol-toml@<1.9.0': ^1.9.1
   'source-map-js@<1.2.2': ^1.2.2
   'undici@>=7.0.0 <7.30.1': ^7.30.1
   'zod@<4.6.6': ^4.6.6
   'cross-spawn@>=7.0.0 <7.1.0': ^7.1.0
+  'dompurify@<3.5.0': ^3.5.0
   'ws@>=8.0.0 <8.23.0': ^8.23.0
   'websocket-driver@<0.8.1': ^0.8.1
   # A major bump: @sanity/cli asks for tar ^7, and every 7.x is vulnerable.
   # It only calls `x`/`extract` (and `c`), which v8 keeps; v8 needs Node 22+.
   'tar@<8.0.2': ^8.0.2
+  # A major bump: node-html-parser asks for css-select 5, which asks for
+  # css-what ^6, and every release before 8.1.0 is vulnerable. css-what 8 is
+  # ESM-only; css-select 5 requires it, which Node 22's require(esm) allows.
+  'css-what@<8.1.0': ^8.1.0
