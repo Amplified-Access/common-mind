@@ -11,3 +11,6 @@ next-env.d.ts
 
 #Temporary files not for committing
 tmp/
+
+# Local architecture diagram and its render files
+docs/architecture/
