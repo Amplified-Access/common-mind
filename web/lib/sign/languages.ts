@@ -1,3 +1,4 @@
+import { SIGN_LANGUAGE_ABBR } from "./abbreviations";
 import { ASL_ALPHABET, type ManualAlphabet } from "./alphabet";
 import { LEXICON, WH_GLOSSES } from "./lexicon";
 import type { SignDef } from "./types";
@@ -23,7 +24,7 @@ export type SignLanguage = {
 
 export const ASL: SignLanguage = {
   id: "ase",
-  abbr: "ASL",
+  abbr: SIGN_LANGUAGE_ABBR.ase,
   name: "American Sign Language",
   lexicon: LEXICON,
   alphabet: ASL_ALPHABET,
@@ -52,7 +53,7 @@ export const ASL: SignLanguage = {
 
 export const KSL: SignLanguage = {
   id: "xki",
-  abbr: "KSL",
+  abbr: SIGN_LANGUAGE_ABBR.xki,
   name: "Kenyan Sign Language",
   lexicon: [],
   alphabet: ASL_ALPHABET,
@@ -62,7 +63,7 @@ export const KSL: SignLanguage = {
 
 export const USL: SignLanguage = {
   id: "ugn",
-  abbr: "USL",
+  abbr: SIGN_LANGUAGE_ABBR.ugn,
   name: "Uganda Sign Language",
   lexicon: [],
   alphabet: ASL_ALPHABET,
