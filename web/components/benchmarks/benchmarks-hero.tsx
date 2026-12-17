@@ -3,7 +3,6 @@ import { registryModels } from "@/components/models/registry";
 import { Arrow } from "@/components/system/arrow";
 import { Eyebrow, LinkButton } from "@/components/system/primitives";
 import { Emphasized } from "@/lib/copy/emphasized";
-import { fill } from "@/lib/copy/fill";
 import type { PageCopy } from "@/lib/copy/pages";
 
 import { BenchRadar, type BenchModel } from "./bench-radar";
@@ -47,8 +46,6 @@ const axes = civicBench.map((task) => ({
 const BUTTON = "h-10 text-[12.5px]";
 
 function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero"] }) {
-  const published = axes.filter((axis) => axis.published).length;
-
   return (
     <section className="zoom-viewport relative isolate overflow-x-clip pt-(--header-height)">
       <Container className="grid gap-16 py-20 xl:grid-cols-[31rem_minmax(0,1fr)] xl:items-center xl:gap-0">
@@ -58,17 +55,7 @@ function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero
             <Emphasized text={copy.title} />
           </h1>
           <p className="max-w-100 pt-7 text-base text-pretty text-faint">{copy.lede}</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-3 pt-6 font-mono text-[11px] tracking-[0.06em] whitespace-nowrap uppercase sm:flex-nowrap">
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden className="size-2.25 rounded-full bg-signal" />
-              {fill(copy.published, { count: String(published) })}
-            </span>
-            <span className="inline-flex items-center gap-2 text-faint">
-              <span aria-hidden className="size-2.25 rounded-full border-[1.5px] border-current" />
-              {fill(copy.inDevelopment, { count: String(axes.length - published) })}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2.75 pt-6">
+          <div className="flex flex-wrap gap-2.75 pt-8">
             <LinkButton href="#civicbench" className={BUTTON}>
               {copy.primaryCta}
               <Arrow direction="right" />
