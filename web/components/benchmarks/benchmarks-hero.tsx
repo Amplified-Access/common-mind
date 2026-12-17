@@ -51,8 +51,8 @@ function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero
 
   return (
     <section className="zoom-viewport relative isolate overflow-x-clip pt-(--header-height)">
-      <Container className="grid gap-16 pt-20 pb-14 xl:grid-cols-[25.75rem_minmax(0,1fr)] xl:gap-0 xl:pt-30 xl:pb-10">
-        <div className="relative z-10 flex flex-col items-start xl:pt-3 xl:pl-6">
+      <Container className="grid gap-16 py-20 xl:grid-cols-[31rem_minmax(0,1fr)] xl:items-center xl:gap-0">
+        <div className="relative z-10 flex flex-col items-start xl:pl-6">
           <Eyebrow className="tracking-[0.06em]">{copy.eyebrow}</Eyebrow>
           <h1 className="pt-6 text-[2.5rem] leading-[1.08] tracking-[-0.03em] sm:text-[3.5rem] sm:whitespace-nowrap">
             <Emphasized text={copy.title} />
@@ -84,7 +84,7 @@ function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero
               gone by the headline. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[58rem] -translate-1/2 bg-[radial-gradient(closest-side,rgb(255_211_0/0.07),rgb(255_211_0/0.065)_45%,transparent)]"
+            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[46rem] -translate-1/2 bg-[radial-gradient(closest-side,rgb(255_211_0/0.07),rgb(255_211_0/0.065)_45%,transparent)]"
           />
           <BenchRadar axes={axes} models={models} />
         </div>
