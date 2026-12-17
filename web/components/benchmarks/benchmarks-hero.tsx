@@ -1,13 +1,10 @@
-import Link from "next/link";
-
 import { Container } from "@/components/common/container";
 import { registryModels } from "@/components/models/registry";
 import { Arrow } from "@/components/system/arrow";
-import { Eyebrow } from "@/components/system/primitives";
+import { Eyebrow, LinkButton } from "@/components/system/primitives";
 import { Emphasized } from "@/lib/copy/emphasized";
 import { fill } from "@/lib/copy/fill";
 import type { PageCopy } from "@/lib/copy/pages";
-import { cn } from "@/lib/utils";
 
 import { BenchRadar, type BenchModel } from "./bench-radar";
 import { benchScores } from "./civicbench-preview";
@@ -46,10 +43,8 @@ const axes = civicBench.map((task) => ({
   published: task.results !== undefined,
 }));
 
-// The buttons' corners, from the mock: rounded at the top left and bottom
-// right, square at the others.
-const BUTTON =
-  "inline-flex h-10 items-center gap-2 rounded-tl-[7px] rounded-br-[7px] px-4.5 font-mono text-[12.5px] whitespace-nowrap transition-colors";
+// The brand's cut-corner buttons, a step larger to sit under the headline.
+const BUTTON = "h-10 text-[12.5px]";
 
 function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero"] }) {
   const published = axes.filter((axis) => axis.published).length;
@@ -74,13 +69,13 @@ function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero
             </span>
           </div>
           <div className="flex flex-wrap gap-2.75 pt-6">
-            <Link href="#civicbench" className={cn(BUTTON, "bg-signal text-background hover:bg-signal/85")}>
+            <LinkButton href="#civicbench" className={BUTTON}>
               {copy.primaryCta}
               <Arrow direction="right" />
-            </Link>
-            <Link href="#results" className={cn(BUTTON, "border border-line-strong hover:border-signal hover:text-signal")}>
+            </LinkButton>
+            <LinkButton href="#results" variant="outline" className={BUTTON}>
               {copy.secondaryCta}
-            </Link>
+            </LinkButton>
           </div>
         </div>
 
