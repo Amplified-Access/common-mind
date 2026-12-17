@@ -1,7 +1,8 @@
 // PLACEHOLDER DATA. CivicBench Africa results are not published yet: these
 // values only lay out the page's two radar charts until the evaluation runs.
-// The page labels both as sample data; replace every score here with
-// measured results (and drop the labels) when they exist. Translation is the
+// The comparison chart is labelled as sample data; the hero's chart says so
+// only in its description for screen readers. Replace every score here with
+// measured results (and drop the label) when they exist. Translation is the
 // exception: it has no sample here, and both charts fill it with each
 // model's real chrF++.
 

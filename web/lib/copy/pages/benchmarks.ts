@@ -8,8 +8,6 @@ export const benchmarks = {
     eyebrow: "CivicBench Africa",
     title: "Nine ways to\nmeasure civic AI.",
     lede: "Open benchmarks for how AI understands civic discourse in local languages, from speech and code-switching to claims and context.",
-    published: "{count} result published",
-    inDevelopment: "{count} in development · sample values",
     primaryCta: "Explore the framework",
     secondaryCta: "See results",
   },

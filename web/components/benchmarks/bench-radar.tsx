@@ -32,7 +32,7 @@ type BenchModel = {
 const HOLD_MS = 4200;
 const SLIDE_S = 1.3;
 
-const RADIUS = 240;
+const RADIUS = 168;
 const RINGS = [20, 40, 60, 80, 100];
 
 // Where each label sits against its corner of the chart: above and below the
@@ -43,7 +43,7 @@ const LABEL_SPOTS = [
   "-translate-x-1/2 -translate-y-[calc(100%+0.75rem)] sm:-translate-y-[calc(100%+1.5rem)]",
   "translate-x-2 -translate-y-[calc(100%+0.25rem)] sm:translate-x-3 sm:-translate-y-[calc(100%+1rem)]",
   "translate-x-2.5 -translate-y-1/2 sm:translate-x-5.5",
-  "translate-x-2 sm:translate-x-1 sm:translate-y-10",
+  "translate-x-2 sm:translate-x-1 sm:translate-y-11",
   "translate-y-2 sm:translate-y-6",
   "-translate-x-full translate-y-2 sm:translate-y-6",
   "-translate-x-[calc(100%+0.5rem)] sm:-translate-x-full sm:translate-y-2.5",
@@ -120,10 +120,12 @@ function BenchRadar({ axes, models, className }: { axes: BenchAxis[]; models: Be
       onFocus={(e) => e.target.matches(":focus-visible") && setResting(true)}
       onBlur={() => setResting(false)}
     >
+      {/* Sized by the width, and by the screen's height (zoom undone) less
+          the header, labels and controls, so the whole chart stays in view. */}
       <div
         role="img"
         aria-label={`Radar chart of the ${count} CivicBench Africa tasks. ${model.name} scores chrF++ ${model.scores[measured].toFixed(2)} and BLEU ${model.bleu.toFixed(2)} on ${axes[measured].label}, ${model.from} ${model.bothWays ? "to and from" : "to"} ${model.to}, ${model.evalSet}. The other tasks are in development and drawn with sample values.`}
-        className="relative aspect-square w-[calc(100%-4rem)] max-w-120 sm:w-[calc(100%-17rem)]"
+        className="relative aspect-square w-[calc(100%-4rem)] max-w-[clamp(17rem,calc(100dvh/var(--viewport-scale)-18rem),21rem)] sm:w-[calc(100%-17rem)]"
       >
         <svg
           aria-hidden
@@ -146,11 +148,11 @@ function BenchRadar({ axes, models, className }: { axes: BenchAxis[]; models: Be
             strokeDasharray="4 4"
             className="fill-signal/12 stroke-signal"
           />
-          <motion.line x1={0} y1={0} x2={tipX} y2={tipY} strokeWidth={3} className="stroke-signal" />
+          <motion.line x1={0} y1={0} x2={tipX} y2={tipY} strokeWidth={2.5} className="stroke-signal" />
           {axes.map(
             (axis, i) => i !== measured && <SampleDot key={axis.id} index={i} count={count} scores={scores} />,
           )}
-          <motion.circle cx={tipX} cy={tipY} r={6.5} className="fill-signal" />
+          <motion.circle cx={tipX} cy={tipY} r={5.5} className="fill-signal" />
         </svg>
 
         {axes.map((axis, i) => {
@@ -174,7 +176,7 @@ function BenchRadar({ axes, models, className }: { axes: BenchAxis[]; models: Be
             hangs below the dot, where there is room for it. */}
         <motion.div
           style={{ left: tipLeft, top: tipTop }}
-          className="absolute flex w-36 -translate-x-1/2 translate-y-3 flex-col gap-1.5 rounded-tl-[7px] rounded-br-[7px] border border-signal bg-[#12120b] px-3 py-2.5 font-mono text-[10px] leading-none whitespace-nowrap text-faint sm:translate-x-4 sm:translate-y-0"
+          className="absolute flex w-36 -translate-x-1/2 translate-y-3 flex-col gap-1.5 chamfer border border-signal bg-[#12120b] px-3 py-2.5 font-mono text-[10px] leading-none whitespace-nowrap text-faint sm:translate-x-4 sm:translate-y-0"
         >
           <motion.span
             key={model.slug}
@@ -248,7 +250,7 @@ function DirectionArrow({ bothWays }: { bothWays: boolean }) {
 function SampleDot({ index, count, scores }: { index: number; count: number; scores: MotionValue<number[]> }) {
   const cx = useTransform(scores, (s) => pointAt(index, count, s[index], RADIUS).x);
   const cy = useTransform(scores, (s) => pointAt(index, count, s[index], RADIUS).y);
-  return <motion.circle cx={cx} cy={cy} r={3.5} strokeWidth={1.5} className="fill-background stroke-[#7d7d78]" />;
+  return <motion.circle cx={cx} cy={cy} r={3.25} strokeWidth={1.25} className="fill-background stroke-[#7d7d78]" />;
 }
 
 export { BenchRadar };
