@@ -176,7 +176,7 @@ function BenchRadar({ axes, models, className }: { axes: BenchAxis[]; models: Be
             hangs below the dot, where there is room for it. */}
         <motion.div
           style={{ left: tipLeft, top: tipTop }}
-          className="absolute flex w-36 -translate-x-1/2 translate-y-3 flex-col gap-1.5 rounded-tl-[7px] rounded-br-[7px] border border-signal bg-[#12120b] px-3 py-2.5 font-mono text-[10px] leading-none whitespace-nowrap text-faint sm:translate-x-4 sm:translate-y-0"
+          className="absolute flex w-36 -translate-x-1/2 translate-y-3 flex-col gap-1.5 chamfer border border-signal bg-[#12120b] px-3 py-2.5 font-mono text-[10px] leading-none whitespace-nowrap text-faint sm:translate-x-4 sm:translate-y-0"
         >
           <motion.span
             key={model.slug}
