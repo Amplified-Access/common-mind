@@ -37,28 +37,29 @@ function ModelsHero({ eyebrow, title, lede, windows }: ModelsHeroProps) {
 // How long one window takes to drift its own width across the hero.
 const SECONDS_PER_WINDOW = 18;
 
+// The row sits in the page's container and fades out at both ends, so the
+// windows stop where the header and the content below do.
 function WindowRow({ windows }: { windows: HeroWindow[] }) {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden mask-[linear-gradient(to_bottom,#000_55%,transparent)] perspective-[1200px] perspective-origin-[40%_20%] select-none"
-    >
-      <div className="absolute top-56 left-[-10rem] origin-top-left opacity-30 blur-[1px] transform-[rotateX(40deg)_rotateY(8deg)_rotateZ(-15deg)]">
-        {/* Two copies of the windows drift left by one copy, then start
-            over, along the tilted plane. Each window carries its own
-            trailing space so the copies are exactly half the track. */}
-        <div
-          className="flex w-max animate-[cm-marquee_var(--marquee-duration)_linear_infinite] motion-reduce:animate-none"
-          style={{ "--marquee-duration": `${windows.length * SECONDS_PER_WINDOW}s` } as React.CSSProperties}
-        >
-          {[...windows, ...windows].map((w, i) => (
-            <ModelWindow key={`${w.name}-${i}`} window={w} />
-          ))}
+    <Container aria-hidden className="pointer-events-none absolute inset-0 -z-10 select-none">
+      <div className="relative h-full overflow-hidden mask-[linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent),linear-gradient(to_bottom,#000_55%,transparent)] mask-intersect perspective-[1200px] perspective-origin-[40%_20%]">
+        <div className="absolute top-56 left-[-10rem] origin-top-left opacity-30 blur-[1px] transform-[rotateX(40deg)_rotateY(8deg)_rotateZ(-15deg)]">
+          {/* Two copies of the windows drift left by one copy, then start
+              over, along the tilted plane. Each window carries its own
+              trailing space so the copies are exactly half the track. */}
+          <div
+            className="flex w-max animate-[cm-marquee_var(--marquee-duration)_linear_infinite] motion-reduce:animate-none"
+            style={{ "--marquee-duration": `${windows.length * SECONDS_PER_WINDOW}s` } as React.CSSProperties}
+          >
+            {[...windows, ...windows].map((w, i) => (
+              <ModelWindow key={`${w.name}-${i}`} window={w} />
+            ))}
+          </div>
         </div>
+        {/* Darkest behind the heading so it reads over the windows. */}
+        <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_20%_65%,rgb(0_0_0/0.75),transparent_75%)]" />
       </div>
-      {/* Darkest behind the heading so it reads over the windows. */}
-      <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_20%_65%,rgb(0_0_0/0.75),transparent_75%)]" />
-    </div>
+    </Container>
   );
 }
 
