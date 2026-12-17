@@ -4,11 +4,14 @@ export const benchmarks = {
     title: "Benchmarks",
     description: "Reliable evaluation for civic AI. CivicBench Africa and published results.",
   },
-  hero: {
-    eyebrow: "Benchmarks",
-    title: "Measure what improves",
-    lede: "Open reproducible benchmarks for evaluating multilingual AI performance across languages, civic discourse tasks, and community contexts.",
-    tags: ["MULTILINGUAL", "OPEN EVALUATION", "CIVIC AI"],
+  civicBenchHero: {
+    eyebrow: "CivicBench Africa",
+    title: "Nine ways to\nmeasure civic AI.",
+    lede: "Open benchmarks for how AI understands civic discourse in local languages, from speech and code-switching to claims and context.",
+    published: "{count} result published",
+    inDevelopment: "{count} in development · sample values",
+    primaryCta: "Explore the framework",
+    secondaryCta: "See results",
   },
   results: {
     title: "Compare Model Performance",

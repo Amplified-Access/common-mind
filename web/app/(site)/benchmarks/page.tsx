@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BenchmarksHero } from "@/components/benchmarks/benchmarks-hero";
 import { radarScores } from "@/components/benchmarks/civicbench-preview";
 import { ComparePanel } from "@/components/benchmarks/compare-panel";
 import {
@@ -16,7 +17,6 @@ import { Translator } from "@/components/playground/translator";
 import { Arrow } from "@/components/system/arrow";
 import { CountUp } from "@/components/system/count-up";
 import { FramedCard, HALO } from "@/components/system/framed-card";
-import { PageHero } from "@/components/system/page-hero";
 import { Eyebrow, Panel, Section, SectionHeader } from "@/components/system/primitives";
 import { getPageCopy, pageMetadata } from "@/lib/copy";
 import { cn } from "@/lib/utils";
@@ -33,20 +33,11 @@ const BenchmarksPage = async () => {
 
   return (
     <>
-      {/* No tile here: the heading sits centered in the height the tile
-          would have taken, over the video. */}
-      <PageHero
-        eyebrow={copy.hero.eyebrow}
-        title={copy.hero.title}
-        lede={copy.hero.lede}
-        tags={copy.hero.tags}
-        media={<HeroVideo />}
-        contentClassName="py-32 sm:py-34"
-      />
+      <BenchmarksHero copy={copy.civicBenchHero} />
 
       <Section id="results" className="isolate pt-6 sm:pt-8">
-        {/* The fine grid behind the panel's top, reaching up under the hero's
-            tags and fading down the gutters. */}
+        {/* The fine grid behind the panel's top, reaching up under the hero
+            and fading down the gutters. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-[28rem] bg-grid bg-grid-wide [--grid-line:rgb(255_255_255/0.08)] mask-[linear-gradient(to_bottom,transparent,#000_25%,#000_45%,transparent)]"
@@ -226,25 +217,6 @@ const BenchmarksPage = async () => {
     </>
   );
 };
-
-// Slow-moving terrain behind the hero, dimmed so the heading reads over it
-// and fading into the page below. Held on its first frame for reduced motion.
-function HeroVideo() {
-  return (
-    <div className="size-full bg-[url(/benchmarks/hero-poster.webp)] bg-cover bg-center opacity-45 mask-[linear-gradient(to_bottom,#000_55%,transparent)]">
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster="/benchmarks/hero-poster.webp"
-        className="size-full object-cover motion-reduce:hidden"
-      >
-        <source src="/benchmarks/hero.mp4" type="video/mp4" />
-      </video>
-    </div>
-  );
-}
 
 function MethodNote({ title, children }: { title: string; children: React.ReactNode }) {
   return (

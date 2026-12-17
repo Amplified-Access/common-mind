@@ -1,5 +1,7 @@
 import { registryModels } from "@/components/models/registry";
 
+import type { BenchTaskId } from "./civicbench-preview";
+
 export type BenchmarkEntry = {
   model: string;
   org: string;
@@ -113,8 +115,10 @@ export const lugandaFloresReferences: LanguageBenchmark = {
 /* ------------------------------------------------------------------ */
 
 export type BenchComponent = {
-  id: string;
+  id: BenchTaskId;
   name: string;
+  /** The name as the hero's chart prints it, where space is tight. */
+  short: string;
   measures: string;
   metric: string;
   format: string;
@@ -126,6 +130,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "asr",
     name: "Civic Speech Recognition",
+    short: "Speech Recognition",
     measures: "Transcription fidelity across community voice reports and public meeting recordings.",
     metric: "WER · CER",
     format: "audio → reference transcript",
@@ -133,6 +138,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "code-switching",
     name: "Code-Switching",
+    short: "Code-Switching",
     measures: "Robustness across transitions between local languages and English within the same conversation.",
     metric: "WER on switched spans",
     format: "audio/text with switch annotations",
@@ -140,6 +146,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "terminology",
     name: "Civic Terminology",
+    short: "Civic Terminology",
     measures: "Mapping locally expressed civic concepts to shared meanings across languages and contexts.",
     metric: "Accuracy · top-k",
     format: "expression → concept",
@@ -147,6 +154,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "translation",
     name: "Translation",
+    short: "Translation",
     measures: "Preservation of meaning between English and local languages on standardised evaluation sets.",
     metric: "BLEU · chrF++",
     format: "parallel sentence pairs",
@@ -155,6 +163,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "classification",
     name: "Issue Classification",
+    short: "Issue Classification",
     measures: "Classification of community reports across civic domains, including public services, elections, and governance.",
     metric: "Macro-F1",
     format: "report → category",
@@ -162,6 +171,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "ner",
     name: "Entity Recognition",
+    short: "Entity Recognition",
     measures: "Extraction of institutions, public services, official roles, and geographic references from civic discourse.",
     metric: "Span F1",
     format: "BIO-tagged spans",
@@ -169,6 +179,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "geo",
     name: "Geographic Interpretation",
+    short: "Geographic Interp.",
     measures: "Resolution of local place references, from villages and parishes to administrative boundaries.",
     metric: "Accuracy by administrative level",
     format: "mention → admin unit",
@@ -176,6 +187,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "context",
     name: "Claim and Context Assessment",
+    short: "Claim & Context",
     measures: "Identification of claims requiring additional evidence, verification, or contextual interpretation.",
     metric: "Calibrated F1",
     format: "claim → context flag",
@@ -183,6 +195,7 @@ export const civicBench: BenchComponent[] = [
   {
     id: "summarisation",
     name: "Report Summarisation",
+    short: "Summarisation",
     measures: "Faithful synthesis of community reports and public discussions, distinguishing concerns raised from responses provided.",
     metric: "Faithfulness · ROUGE-L",
     format: "transcript → structured summary",
