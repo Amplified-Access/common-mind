@@ -47,8 +47,10 @@ const BUTTON = "h-10 text-[12.5px]";
 
 function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero"] }) {
   return (
-    <section className="zoom-viewport relative isolate overflow-x-clip pt-(--header-height)">
-      <Container className="grid gap-16 py-20 xl:grid-cols-[31rem_minmax(0,1fr)] xl:items-center xl:gap-0">
+    // Side by side, the hero fills the screen (zoom undone) and centers its
+    // content in what the floating header leaves: it ends 70px down.
+    <section className="zoom-viewport relative isolate overflow-x-clip pt-(--header-height) xl:flex xl:min-h-[min(calc(100dvh/var(--viewport-scale)),90rem)] xl:flex-col xl:pt-17.5">
+      <Container className="grid gap-16 py-20 xl:flex-1 xl:grid-cols-[31rem_minmax(0,1fr)] xl:items-center xl:gap-0 xl:py-10">
         <div className="relative z-10 flex flex-col items-start xl:pl-6">
           <Eyebrow className="tracking-[0.06em]">{copy.eyebrow}</Eyebrow>
           <h1 className="pt-6 text-[2.5rem] leading-[1.08] tracking-[-0.03em] sm:text-[3.5rem] sm:whitespace-nowrap">
@@ -73,7 +75,9 @@ function BenchmarksHero({ copy }: { copy: PageCopy<"benchmarks">["civicBenchHero
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[46rem] -translate-1/2 bg-[radial-gradient(closest-side,rgb(255_211_0/0.07),rgb(255_211_0/0.065)_45%,transparent)]"
           />
-          <BenchRadar axes={axes} models={models} />
+          {/* The top label overhangs the chart; the padding counts it when
+              centering. */}
+          <BenchRadar axes={axes} models={models} className="xl:pt-8.5" />
         </div>
       </Container>
     </section>
